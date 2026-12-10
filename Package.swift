@@ -19,6 +19,8 @@ let package = Package(
             dependencies: ["MainThread"],
             path: "Tests/MainThreadTests"
         ),
+        .target(name: "DataSetCache", path: "Sources/DataSetCache"),
+        .testTarget(name: "DataSetCacheTests", dependencies: ["DataSetCache"], path: "Tests/DataSetCacheTests"),
         .target(
             name: "RouteStore",
             path: "Sources/RouteStore"

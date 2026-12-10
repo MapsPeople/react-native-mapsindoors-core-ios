@@ -53,6 +53,9 @@ public class MapControlModule: RCTEventEmitter {
                 return doReject(reject, message: "Unable to initialize Map Control")
             }
 
+            if let enabled = config["expandedTapAreaEnabled"] as? Bool {
+                mapControl.expandedTapAreaEnabled = enabled
+            }
             if let showUserPosition = config["showUserPosition"] as? Bool {
                 mapControl.showUserPosition = showUserPosition
             }
@@ -152,6 +155,28 @@ public class MapControlModule: RCTEventEmitter {
         DispatchQueue.main.async {
             MapsIndoorsData.sharedInstance.mapView?.getMapControl()?.clearHighlight()
             return resolve(nil)
+        }
+    }
+
+    @objc public func setExpandedTapAreaEnabled(
+        _ enabled: Bool,
+        resolver resolve: @escaping RCTPromiseResolveBlock,
+        rejecter reject: @escaping RCTPromiseRejectBlock
+    ) {
+        onMainThread {
+            guard let mapControl = self.requireMapControl(reject) else { return }
+            mapControl.expandedTapAreaEnabled = enabled
+            resolve(nil)
+        }
+    }
+
+    @objc public func getExpandedTapAreaEnabled(
+        _ resolve: @escaping RCTPromiseResolveBlock,
+        rejecter reject: @escaping RCTPromiseRejectBlock
+    ) {
+        onMainThread {
+            guard let mapControl = self.requireMapControl(reject) else { return }
+            resolve(mapControl.expandedTapAreaEnabled)
         }
     }
 
