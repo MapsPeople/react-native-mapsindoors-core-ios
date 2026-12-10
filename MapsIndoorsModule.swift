@@ -390,10 +390,9 @@ public class MapsIndoorsModule: RCTEventEmitter {
 
     @objc public func cacheData(_ apiKey: String, resolver resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
         let datasetCacheManager = MPMapsIndoors.shared.datasetCacheManager
-        var dataSet = datasetCacheManager.dataSetWithId(apiKey)
-        if dataSet == nil {
-            dataSet = datasetCacheManager.addDataSet(apiKey, cachingScope: .full)
-        }
+        let dataSet = findOrAddDataSet(
+            find: { datasetCacheManager.dataSetWithId(apiKey) },
+            add: { datasetCacheManager.addDataSet(apiKey, cachingScope: .full) })
         guard let dataSet else {
             return resolve(false)
         }
@@ -443,11 +442,11 @@ public class MapsIndoorsModule: RCTEventEmitter {
     func setBaseMapTilesEnabled(enabled: Bool, apiKey: String, resolve: RCTPromiseResolveBlock, reject: RCTPromiseRejectBlock) {
         let datasetCacheManager = MPMapsIndoors.shared.datasetCacheManager
 
-        if let dataSet = datasetCacheManager.dataSetWithId(apiKey) {
-            datasetCacheManager.setBaseMapTilesEnabled(enabled, cacheItem: dataSet.cacheItem)
-        } else if datasetCacheManager.addDataSet(apiKey, cachingScope: .full, baseMapTilesEnabled: enabled) == nil {
-            // Managed from here on with the same `.full` scope cacheData uses: there is nothing to flag
-            // otherwise, and base-map caching needs the dataset's venues to know what to cache around.
+        let dataSet = findOrAddDataSet(
+            find: { datasetCacheManager.dataSetWithId(apiKey) },
+            add: { datasetCacheManager.addDataSet(apiKey, cachingScope: .full, baseMapTilesEnabled: enabled) },
+            onExisting: { datasetCacheManager.setBaseMapTilesEnabled(enabled, cacheItem: $0.cacheItem) })
+        guard dataSet != nil else {
             return doReject(reject, message: "Unable to manage dataset '\(apiKey)'")
         }
 

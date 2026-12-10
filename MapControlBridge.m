@@ -31,6 +31,13 @@
     RCT_EXTERN_METHOD(clearHighlight:(RCTPromiseResolveBlock) resolve
                       rejecter:(RCTPromiseRejectBlock) reject)
 
+    RCT_EXTERN_METHOD(setExpandedTapAreaEnabled:(BOOL) enabled
+                      resolver:(RCTPromiseResolveBlock) resolve
+                      rejecter:(RCTPromiseRejectBlock) reject)
+
+    RCT_EXTERN_METHOD(getExpandedTapAreaEnabled:(RCTPromiseResolveBlock) resolve
+                      rejecter:(RCTPromiseRejectBlock) reject)
+
     RCT_EXTERN_METHOD(showUserPosition:(BOOL) show
                       resolver:(RCTPromiseResolveBlock) resolve
                       rejecter:(RCTPromiseRejectBlock) reject)
